@@ -25,6 +25,8 @@
         <spring-boot.version>4.1.2</spring-boot.version>
         <postgresql.version>42.7.14</postgresql.version>
         <slf4j.version>2.0.20</slf4j.version>
+        <gatling.version>3.16.1</gatling.version>
+        <gatling-maven-plugin.version>4.22.4</gatling-maven-plugin.version>
 
         <env/>
         <groups/>
@@ -131,6 +133,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- Нагрузочные тесты -->
+        <dependency>
+            <groupId>io.gatling.highcharts</groupId>
+            <artifactId>gatling-charts-highcharts</artifactId>
+            <version>${gatling.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
@@ -182,6 +191,15 @@
                 <configuration>
                     <reportVersion>2.46.2</reportVersion>
                     <resultsDirectory>allure-results</resultsDirectory>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- Нагрузка: mvn gatling:test (см. README, раздел «Нагрузочные тесты») -->
+                <groupId>io.gatling</groupId>
+                <artifactId>gatling-maven-plugin</artifactId>
+                <version>${gatling-maven-plugin.version}</version>
+                <configuration>
+                    <simulationClass>io.github.qa.perf.BookingSimulation</simulationClass>
                 </configuration>
             </plugin>
             <plugin>

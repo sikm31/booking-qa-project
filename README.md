@@ -16,6 +16,7 @@
 | Раннер | JUnit 6 (параллельный запуск, параметризованные тесты) |
 | Проверки | AssertJ, web-first assertions Playwright |
 | Тестовые данные | Datafaker, CSV для data-driven |
+| Нагрузка | Gatling (Java DSL) |
 | Моки | WireMock |
 | БД | PostgreSQL в Docker Compose, Spring Boot (`JdbcTemplate`) |
 | Конфиги | YAML по окружениям |
@@ -36,6 +37,7 @@ src/test/java/io/github/qa/
 ├── ui/        UI-тесты (smoke, e2e, data-driven по CSV)
 ├── api/       CRUD, идемпотентность PUT, 403 без токена
 ├── mock/      проверки клиента на WireMock
+├── perf/      нагрузочные сценарии Gatling
 └── db/        PostgreSQL (docker-compose.yml)
 
 src/test/resources/
@@ -108,10 +110,28 @@ docker compose down                       # остановить
 - Ожидания только явные (auto-wait Playwright), `Thread.sleep` не используется, анимации отключены (`reducedMotion`).
 - При падении в Allure прикладываются скриншот, URL и Playwright trace (`npx playwright show-trace file.zip`).
 
+## Нагрузочные тесты
+
+Сценарий `perf/BookingSimulation` проходит CRUD бронирования: auth → create → get → update → delete.
+Base URL и учётные данные берутся из того же YAML, что и для API-тестов. Обычный `mvn test` его не запускает.
+
+```bash
+mvn gatling:test                                   # 5 пользователей за 30 с (env=dev)
+mvn gatling:test -Dusers=20 -DrampSeconds=60       # больше нагрузки
+mvn gatling:test -Denv=stage -Dp95Ms=1500          # другое окружение и порог p95
+```
+
+Прогон падает, если ошибок больше 1% или p95 выше `p95Ms` (по умолчанию 3000 мс).
+HTML-отчёт: `target/gatling/bookingsimulation-*/index.html`.
+
+> Restful-Booker — публичный демо-сервис. Не подавайте на него серьёзную нагрузку:
+> для настоящих замеров поднимите свой экземпляр (`docker run -p 3001:3001 mwinteringham/restfulbooker`) и укажите его в конфиге.
+
 ## CI
 
 - `.github/workflows/pr-smoke.yml`: smoke-тесты на каждый PR и push в `main`, результаты Allure сохраняются как artifact.
 - `.github/workflows/nightly-regression.yml`: ночная регрессия и ручной запуск с выбором окружения. Отчёт Allure с историей публикуется в GitHub Pages.
+- `.github/workflows/performance.yml`: нагрузка Gatling каждый понедельник и вручную (Actions → Performance → Run workflow) с выбором окружения, числа пользователей и порога p95. HTML-отчёт сохраняется как artifact `gatling-report`.
 
 Чтобы отчёт публиковался, включите в настройках репозитория Settings → Pages → Source: ветка `gh-pages`.
 
