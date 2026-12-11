@@ -1,0 +1,27 @@
+{
+  "name": "booking-qa-project",
+  "version": "1.0.0",
+  "description": "Фреймворк автотестов для UI и API на Java: **Playwright + REST Assured + JUnit 6 + Allure**.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sikm31/booking-qa-project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/sikm31/booking-qa-project/issues"
+  },
+  "homepage": "https://github.com/sikm31/booking-qa-project#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  },
+  "dependencies": {
+    "playwright": "^1.66.0",
+    "playwright-core": "^1.66.0"
+  }
+}
